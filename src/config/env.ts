@@ -4,7 +4,6 @@
  */
 
 export interface EnvConfig {
-  EXAMPLE_TABLE_NAME: string;
   STAGE: string;
 }
 
@@ -20,17 +19,9 @@ export function getEnvConfig(): EnvConfig {
     return cachedConfig;
   }
 
-  const EXAMPLE_TABLE_NAME = process.env.EXAMPLE_TABLE_NAME;
   const STAGE = process.env.STAGE || "dev";
 
-  if (!EXAMPLE_TABLE_NAME) {
-    throw new Error(
-      "Missing required environment variable: EXAMPLE_TABLE_NAME"
-    );
-  }
-
   cachedConfig = {
-    EXAMPLE_TABLE_NAME,
     STAGE,
   };
 
