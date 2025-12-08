@@ -21,18 +21,10 @@ export class DynamoDBTrendingTopicsRepository {
   constructor(tableName: string) {
     this.tableName = tableName;
     
-    const clientConfig = {
-      endpoint: process.env.AWS_ENDPOINT_URL,
+    // Use default AWS SDK credential chain (IAM role in Lambda)
+    const client = new DynamoDBClient({
       region: process.env.AWS_REGION || "us-east-1",
-      credentials: process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY
-        ? {
-            accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-            secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-          }
-        : undefined,
-    };
-    
-    const client = new DynamoDBClient(clientConfig);
+    });
     this.docClient = DynamoDBDocumentClient.from(client);
   }
 
