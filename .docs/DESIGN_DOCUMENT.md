@@ -42,6 +42,7 @@ These trending Topics should be communicated to users without being overwhelming
 - Community Pulse incentivizing harmful conduct (such a brigading)
 
 In the case of an abundance of failure indicators, the feature flag should be disabled until the feature can be iterated on or removed.
+
 ## MVP
 The MVP should seek to answer the hypothesis with our proposed solution, mainly can we increase overall platform engagement by supplying low-engagement users with a trending list? 
 
@@ -102,6 +103,18 @@ Since we will have engagement data flowing quickly we can use this to give our d
 **Data Ownership**
 
 Community Pulse does not own the post–topic relationship; it treats topic identifiers as opaque references supplied by the existing platform. This allows flexibility in how topics are derived in future iterations.
+
+**Reliability**
+
+Comunity Pulse is non-critical system and is sufficiently decoupled from the rest of the platform to treat all production incidents as being at the P3 level and below. In the case of the user-facing route in the API gateway (`/community-pulse`) returning anything, but a success code, we expect the failure to be invisible to the user and for the front-end compenent to be automatically hidden. The following non-standard alarms are recommended:
+
+- (Lambda) CommunityPulseApi: Error Rate above 0, P4
+- (Lambda) TrendingAggregator: Error Rate above 0, P3
+- (Firehose) Engagement: Incoming Records @ 0 for the window of 1 hour, P3
+
+**FinOps**
+
+The majority of the costs are assumed to be predictable and stable. Mainly those related to the API Gateway, Lambda, and DynamoDB. At the current active user's scale we can expect each of these compoenets to cost ~$1-2 each per month and for costs to scale linearly as more users are added to the system with the total costs at 10x the users still being under $50/month. For recommended cost saving measures see the Financial section under Scalability.
 
 ![AWS Proposal](AWS%20Proposal.png)
 
