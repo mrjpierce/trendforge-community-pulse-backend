@@ -49,6 +49,7 @@ export class BackendStack extends cdk.Stack {
       },
     });
 
+
     // Get environment variables from stage-specific config
     const lambdaEnv = stageConfig.environment || {};
 
@@ -72,12 +73,14 @@ export class BackendStack extends cdk.Stack {
         environment: {
           ...lambdaEnv,
           TRENDING_TOPICS_TABLE_NAME: trendingTopicsTable.tableName,
+          MAX_TRENDS: "5",
+          COMMUNITY_PULSE_ENABLED: "true",
         },
       }
     );
 
-    // Grant Lambda permissions to DynamoDB
-    trendingTopicsTable.grantReadWriteData(communityPulseApiHandler);
+    // Grant Lambda permissions to DynamoDB (read-only)
+    trendingTopicsTable.grantReadData(communityPulseApiHandler);
 
     // API Gateway REST API
     const api = new apigateway.RestApi(this, "BackendApi", {

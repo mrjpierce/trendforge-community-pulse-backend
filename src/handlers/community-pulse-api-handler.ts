@@ -9,6 +9,7 @@ import {
 } from "aws-lambda";
 
 import { DynamoDBTrendingTopicsRepository } from "../persistence/dynamodb-trending-topics-repository";
+import { getFeatureFlagValue } from "../services/app-config-service";
 import { TrendingTopicsService } from "../services/trending-topics-service";
 
 // Initialize service (reused across invocations)
@@ -28,14 +29,17 @@ function getService(): TrendingTopicsService {
 
 function createResponse(
   statusCode: number,
-  body: unknown
+  body: unknown | null = null
 ): APIGatewayProxyResult {
   return {
     statusCode,
     headers: {
       "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
     },
-    body: JSON.stringify(body),
+    body: body ? JSON.stringify(body) : "",
   };
 }
 
@@ -56,6 +60,8 @@ function createErrorResponse(
 export async function handler(
   event: APIGatewayProxyEvent,
 ): Promise<APIGatewayProxyResult> {
+  const requestId = event.requestContext.requestId || "unknown";
+
   try {
     const { httpMethod, path } = event;
 
@@ -64,12 +70,45 @@ export async function handler(
       return createErrorResponse(404, `Route not found: ${httpMethod} ${path}`);
     }
 
+    // Feature flag check: Uses AWS AppConfig with environment variable fallback
+    const communityPulseEnabled = await getFeatureFlagValue(
+      "communityPulseEnabled"
+    );
+
+    if (!communityPulseEnabled) {
+      // Return 204 No Content with CORS headers when feature is disabled
+      console.log(
+        JSON.stringify({
+          level: "info",
+          message: "Community Pulse feature is disabled",
+          requestId,
+        })
+      );
+      return {
+        statusCode: 204,
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
+        },
+        body: "",
+      };
+    }
+
     const trendingTopicsService = getService();
     const trendingTopics = await trendingTopicsService.getMostRecentTrendingTopics();
     return createResponse(200, trendingTopics);
   } catch (error) {
-    console.error("Error handling request:", error);
-    
+    console.error(
+      JSON.stringify({
+        level: "error",
+        message: "Error handling request",
+        requestId,
+        error: error instanceof Error ? error.message : String(error),
+      })
+    );
+
     // Handle known service errors
     if (error instanceof Error) {
       if (error.message.includes("not found")) {
