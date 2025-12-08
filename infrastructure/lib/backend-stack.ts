@@ -36,6 +36,19 @@ export class BackendStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.DESTROY, // For development convenience
     });
 
+    // Global Secondary Index for querying by most recent generatedAt
+    trendingTopicsTable.addGlobalSecondaryIndex({
+      indexName: "GeneratedAtIndex",
+      partitionKey: {
+        name: "gsiPk",
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: "generatedAt",
+        type: dynamodb.AttributeType.STRING,
+      },
+    });
+
     // Get environment variables from stage-specific config
     const lambdaEnv = stageConfig.environment || {};
 

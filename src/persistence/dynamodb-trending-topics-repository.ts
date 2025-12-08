@@ -8,6 +8,7 @@ import {
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
+  QueryCommand,
   ScanCommand,
 } from "@aws-sdk/lib-dynamodb";
 
@@ -43,7 +44,10 @@ export class DynamoDBTrendingTopicsRepository {
     await this.docClient.send(
       new PutCommand({
         TableName: this.tableName,
-        Item: trendingTopics,
+        Item: {
+          ...trendingTopics,
+          gsiPk: "LATEST",
+        },
       })
     );
   }
@@ -70,7 +74,6 @@ export class DynamoDBTrendingTopicsRepository {
 
   /**
    * Lists all trending topics from DynamoDB.
-   * Note: For production, consider pagination or query patterns.
    * @returns Array of all trending topics
    */
   async listTrendingTopics(): Promise<TrendingTopics[]> {
@@ -88,17 +91,28 @@ export class DynamoDBTrendingTopicsRepository {
    * @returns The most recent trending topics, or null if none exist
    */
   async getMostRecentTrendingTopics(): Promise<TrendingTopics | null> {
-    const allTopics = await this.listTrendingTopics();
-    
-    if (allTopics.length === 0) {
+    const result = await this.docClient.send(
+      new QueryCommand({
+        TableName: this.tableName,
+        IndexName: "GeneratedAtIndex",
+        KeyConditionExpression: "gsiPk = :pk",
+        ExpressionAttributeValues: {
+          ":pk": "LATEST",
+        },
+        // Query in descending order (most recent first)
+        ScanIndexForward: false,
+        // Only fetch the first (most recent) item
+        Limit: 1,
+      })
+    );
+
+    if (!result.Items || result.Items.length === 0) {
       return null;
     }
 
-    // Sort by generatedAt descending and return the most recent
-    const sorted = allTopics.sort((a, b) => 
-      new Date(b.generatedAt).getTime() - new Date(a.generatedAt).getTime()
-    );
-
-    return sorted[0];
+    // Remove the GSI key before returning
+    const item = result.Items[0] as TrendingTopics & { gsiPk?: string };
+    const { gsiPk, ...trendingTopics } = item;
+    return trendingTopics as TrendingTopics;
   }
 }
