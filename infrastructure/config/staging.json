@@ -1,0 +1,6 @@
+{
+  "environment": {
+    "STAGE": "staging",
+    "LOG_LEVEL": "WARN"
+  }
+}

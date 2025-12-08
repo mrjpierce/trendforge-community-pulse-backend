@@ -1,0 +1,6 @@
+{
+  "environment": {
+    "STAGE": "prod",
+    "LOG_LEVEL": "ERROR"
+  }
+}

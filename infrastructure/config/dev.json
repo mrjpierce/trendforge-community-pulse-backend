@@ -1,0 +1,6 @@
+{
+  "environment": {
+    "STAGE": "dev",
+    "LOG_LEVEL": "INFO"
+  }
+}
