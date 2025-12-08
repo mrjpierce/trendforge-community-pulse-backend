@@ -155,7 +155,7 @@ The single largest point of load on the system will be the event ingest and subs
 
 **Compute**
 
-While Lambda should serve our needs well beyond the 10x increase in active users. If it becomes a bottleneck it can be quickly replaced with AWS Fargate microservices which are still serverless, but more manually managed.
+While Lambda should serve our needs well beyond the 10x increase in active users. ALthough if we are hitting the account wide concurrency limit (1000) we can easily swap out Lambda for AWS AppRunner using the API Gateway to switch traffic without downtime. Another, more heavy handed option would be AWS Fargate microservices which are still serverless, but more manually managed so we can expect an overhead cost for tooling and maintenance.
 
 **Increasing Batch**
 
