@@ -1,0 +1,11 @@
+{
+    "version": "0",
+    "id": "test-event-id",
+    "detail-type": "Scheduled Event",
+    "source": "aws.events",
+    "account": "$(aws sts get-caller-identity --query Account --output text)",
+    "time": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+    "region": "$(aws configure get region)",
+    "resources": ["arn:aws:events:$(aws configure get region):$(aws sts get-caller-identity --query Account --output text):rule/TrendingAggregationSchedule"],
+    "detail": {}
+  }
